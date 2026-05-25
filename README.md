@@ -1,66 +1,45 @@
-# travelPro4
+# 4-Tier Distributed Information System (SWE212 - Project Study 4)
 
-Full-stack travel management project with a Spring Boot backend and React/Vite frontend.
+This repository contains the implementation for **Project Study 4** of the **SWE 212** course. The project focuses on developing a robust, four-tier distributed architecture system featuring a decoupled React frontend, a Spring Boot REST-API backend, and dynamic PDF report generation.
 
-## Requirements
+---
 
-- Java 21 or compatible JDK
-- MySQL
-- Node.js and npm
+## 📐 Architecture Overview
 
-## Backend Setup
+The system is structured into four distinct layers (Tiers) to ensure a separation of concerns and high scalability:
+**Tier-4 (Client / Presentation):** A standard local web browser acting as the user interface client.
+**Tier-3 (Front-End Server):** Built with Node.js and Vite using React, running the ViewAPI on port `5173`.
+**Tier-2 (Back-End Server):** A RESTful API implemented with the Spring Boot framework, running on the JVM on port `8080`.
+**Tier-1 (Database System):** Relational database management system (MySQL or PostgreSQL) managing persistent storage on port `3306`.
 
-1. Copy the example config:
+---
 
-   ```powershell
-   Copy-Item backend\src\main\resources\application.properties.example backend\src\main\resources\application.properties
-   ```
+## 🚀 Tech Stack & Specifications
 
-2. Update `backend\src\main\resources\application.properties` with your local MySQL username and password.
+### Back-End (Tier-2)
+**Framework:** Spring Boot (v4.0.1) .
+**Environment:** Java Virtual Machine (JVM) .
+**Reporting Engine:** JasperSoft Community Edition (for PDF generation) .
 
-3. Create a MySQL database named `travelpro`.
+### Front-End (Tier-3)
+**Runtime:** Node.js 
+**Build Tool:** Vite
+**Library / Components:** React Views
 
-4. Start the backend:
+### Database (Tier-1)
+**RDBMS:** MySQL (Default Port: 3306)
 
-   ```powershell
-   cd backend
-   .\gradlew.bat bootRun
-   ```
+---
 
-The backend runs on `http://localhost:8080`.
+## ✨ Features & Project Status
 
-## Frontend Setup
+Based on the core system requirements, here is the implementation breakdown:
 
-1. Install dependencies:
+| No | Task / Feature 
+|----|-----------------
+| 1  | Back-end up and running, tested via Postman
+| 2  | Front-end views running properly on Node server 
+| 3  | Multipart Image Upload functionality 
+| 4  | PDF Report Generation using table data (JasperReports)
+| 5  | Exception Handling & System Stability
 
-   ```powershell
-   cd frontend
-   npm install --legacy-peer-deps
-   ```
-
-2. Start the dev server:
-
-   ```powershell
-   npm run dev
-   ```
-
-The frontend runs on `http://localhost:5173`.
-
-In development, Vite proxies `/api` requests to `http://localhost:8080`.
-
-## Checks
-
-Frontend:
-
-```powershell
-cd frontend
-npm run lint
-npm run build
-```
-
-Backend:
-
-```powershell
-cd backend
-.\gradlew.bat test
-```

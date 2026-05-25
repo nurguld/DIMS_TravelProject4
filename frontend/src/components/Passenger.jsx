@@ -14,11 +14,22 @@ var get = '/get/';
 var edit = '/update/';
 var del = '/delete/';
 
+const emptyPerson = {id: 0, name: '', address: '', telephone: '', photo: ''};
+
+const readPhotoFile = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+});
+
 const Passenger = () => {
     const [passengers, setPassengers] = useState([]);
-    const [person, setPerson] = useState({id: 0, name: '', address: '', telephone: ''});
+    const [person, setPerson] = useState(emptyPerson);
+    const [addPhotoPreview, setAddPhotoPreview] = useState('');
+    const [updatePhotoPreview, setUpdatePhotoPreview] = useState('');
     const {
-        register, resetField,
+        register, reset,
         handleSubmit, formState: {errors}
     } = useForm();
     const {handleSubmit: handleUpdate} = useForm();
@@ -35,13 +46,35 @@ const Passenger = () => {
         getAllPassengers();
     }, []);
 
+    const onAddPhotoChange = async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+            setAddPhotoPreview('');
+            return;
+        }
+        setAddPhotoPreview(await readPhotoFile(file));
+    };
+
+    const onUpdatePhotoChange = async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+            return;
+        }
+        const photo = await readPhotoFile(file);
+        setUpdatePhotoPreview(photo);
+        setPerson({...person, photo});
+    };
+
     const onAdd = async (data) => {
-        await axios.post(baseURL + add, data)
+        const payload = {
+            name: data.name,
+            address: data.address,
+            telephone: data.telephone,
+            photo: addPhotoPreview,
+        };
+        await axios.post(baseURL + add, payload)
             .then(() => {
-                resetField("name");
-                resetField("address");
-                resetField("telephone");
-                setModalAdd(false);
+                closeAddModal();
                 getAllPassengers();
             })
             .catch((err) => console.log(err));
@@ -49,7 +82,10 @@ const Passenger = () => {
 
     const onUpdate = async (cid) => {
         await axios.get(baseURL + get + cid)
-            .then((res) => setPerson(res.data))
+            .then((res) => {
+                setPerson(res.data);
+                setUpdatePhotoPreview(res.data.photo ?? '');
+            })
             .catch((err) => console.log(err));
         setModalUpdate(true);
     };
@@ -58,11 +94,28 @@ const Passenger = () => {
         await axios.put(baseURL + edit + person.id, person)
             .then(() => getAllPassengers())
             .catch((err) => console.log(err));
+        closeUpdateModal();
+    };
+
+    const removeUpdatePhoto = () => {
+        setUpdatePhotoPreview('');
+        setPerson({...person, photo: null});
+    };
+
+    const closeAddModal = () => {
+        reset();
+        setAddPhotoPreview('');
+        setModalAdd(false);
+    };
+
+    const closeUpdateModal = () => {
+        setPerson(emptyPerson);
+        setUpdatePhotoPreview('');
         setModalUpdate(false);
     };
 
     const onDelete = (cid) => {
-        let conf = confirm('Customer ' + cid + ' will be deleted!');
+        let conf = confirm('Passenger ' + cid + ' will be deleted!');
         if (conf === true) {
             axios.delete(baseURL + del + cid)
                 .then(() => getAllPassengers())
@@ -74,7 +127,7 @@ const Passenger = () => {
     return (
         <div>
             {/* Modal for adding new passenger */}
-            <Modal show={modalAdd} onHide={() => setModalAdd(false)}>
+            <Modal show={modalAdd} onHide={closeAddModal}>
                 <Modal.Header closeButton>ADD PASSENGER</Modal.Header>
                 <div>
                     <Card>
@@ -95,6 +148,19 @@ const Passenger = () => {
                                                   {...register("telephone", {required: true})}/>
                                     {errors.telephone && <p style={{color: 'red'}}>Telephone is required</p>}
                                 </Form.Group>
+                                <Form.Group className="mb-3" controlId="photo">
+                                    <Form.Label>Photo</Form.Label>
+                                    <Form.Control type="file" accept="image/*" onChange={onAddPhotoChange}/>
+                                    {addPhotoPreview && (
+                                        <div className="passenger-photo-editor">
+                                            <img src={addPhotoPreview} alt="Passenger preview"/>
+                                            <Button variant="outline-danger" size="sm" type="button"
+                                                    onClick={() => setAddPhotoPreview('')}>
+                                                Remove Photo
+                                            </Button>
+                                        </div>
+                                    )}
+                                </Form.Group>
                                 <Button variant="primary" type="submit" style={{float: "right"}}>Add</Button>
                             </Form>
                         </Card.Body>
@@ -103,9 +169,7 @@ const Passenger = () => {
             </Modal>
 
             {/* Modal for updating a passenger */}
-            <Modal show={modalUpdate} onHide={() => {
-                setModalUpdate(false)
-            }}>
+            <Modal show={modalUpdate} onHide={closeUpdateModal}>
                 <Modal.Header closeButton>UPDATE PASSENGER</Modal.Header>
                 <div>
                     <Card>
@@ -130,6 +194,19 @@ const Passenger = () => {
                                     <Form.Control type="text" placeholder="Telephone" value={person.telephone}
                                                   onChange={(e) =>
                                                       setPerson({...person, telephone: e.target.value})}/>
+                                </Form.Group>
+                                <Form.Group className="mb-3" controlId="updatePhoto">
+                                    <Form.Label>Photo</Form.Label>
+                                    <Form.Control type="file" accept="image/*" onChange={onUpdatePhotoChange}/>
+                                    {updatePhotoPreview && (
+                                        <div className="passenger-photo-editor">
+                                            <img src={updatePhotoPreview} alt="Passenger preview"/>
+                                            <Button variant="outline-danger" size="sm" type="button"
+                                                    onClick={removeUpdatePhoto}>
+                                                Remove Photo
+                                            </Button>
+                                        </div>
+                                    )}
                                 </Form.Group>
                                 <Button variant="primary" type="submit" style={{float: "right"}}>Update</Button>
                             </Form>
@@ -157,6 +234,7 @@ const Passenger = () => {
                                 <th>NAME</th>
                                 <th>ADDRESS</th>
                                 <th>TELEPHONE</th>
+                                <th>PHOTO</th>
                                 <th>OPERATIONS</th>
                             </tr>
                             </thead>
@@ -167,6 +245,12 @@ const Passenger = () => {
                                     <td style={{textAlign: "left"}}>{passenger.name}</td>
                                     <td style={{textAlign: "left"}}>{passenger.address}</td>
                                     <td style={{textAlign: "left"}}>{passenger.telephone}</td>
+                                    <td>
+                                        {passenger.photo ? (
+                                            <img className="passenger-photo-thumb" src={passenger.photo}
+                                                 alt={`${passenger.name ?? 'Passenger'} photo`}/>
+                                        ) : '-'}
+                                    </td>
                                     <td>
                                         <ButtonGroup className="me-2" aria-label="Update">
                                             <Button variant="outline-warning" onClick={() => {

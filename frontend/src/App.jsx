@@ -17,17 +17,17 @@ function App() {
     <div className="app-shell">
       <ul>
         <li><a style={{color: 'white'}} onClick={() => handle('home')}>Home</a></li>
-        <li><a style={{color: 'wheat'}} onClick={() => handle('car')}>Car</a></li>
-        <li><a style={{color: 'wheat'}} onClick={() => handle('customer')}>Customers</a></li>
-        <li><a style={{color: 'wheat'}} onClick={() => handle('rental')}>Rentals</a></li>
+        <li><a style={{color: 'wheat'}} onClick={() => handle('bus')}>Busses</a></li>
+        <li><a style={{color: 'wheat'}} onClick={() => handle('passenger')}>Passengers</a></li>
+        <li><a style={{color: 'wheat'}} onClick={() => handle('travel')}>Bookings</a></li>
         <li><a style={{color: 'wheat'}} onClick={() => handle('pdf')}>Pdf</a></li>
         <li><a style={{color: 'wheat'}} onClick={() => handle('about')}>About</a></li>
       </ul>
       <main className={page === 'home' ? 'page-content page-content--home' : 'page-content'}>
         {page === 'home' && <Home/>}
-        {page === 'car' && <Bus/>}
-        {page === 'customer' && <Passenger/>}
-        {page === 'rental' && <Travel/>}
+        {page === 'bus' && <Bus/>}
+        {page === 'passenger' && <Passenger/>}
+        {page === 'travel' && <Travel/>}
         {page === 'pdf' && <Pdf/>}
         {page === 'about' && <About/>}
       </main>

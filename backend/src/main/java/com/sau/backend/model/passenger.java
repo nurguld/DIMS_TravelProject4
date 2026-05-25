@@ -17,14 +17,18 @@ public class passenger {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
-    @Column(length = 16)
+    @Column(length = 64)
     private String name;
 
-    @Column(length = 32)
+    @Column(length = 128)
     private String address;
 
-    @Column(length = 16)
+    @Column(length = 20)
     private String telephone;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String photo;
 
     @OneToMany(mappedBy = "passenger", cascade = CascadeType.ALL)
     private List<travel> travels;
@@ -34,9 +38,10 @@ public class passenger {
         this.name = passengerDTO.getName();
         this.address = passengerDTO.getAddress();
         this.telephone = passengerDTO.getTelephone();
+        this.photo = passengerDTO.getPhoto();
     }
 
     public passengerDTO viewAsPassengerDTO() {
-        return new passengerDTO(id, name, address, telephone);
+        return new passengerDTO(id, name, address, telephone, photo);
     }
 }

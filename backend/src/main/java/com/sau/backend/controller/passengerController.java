@@ -1,26 +1,57 @@
-
 package com.sau.backend.controller;
 
-import com.sau.backend.dtos.busDTO;
 import com.sau.backend.dtos.passengerDTO;
-import com.sau.backend.model.bus;
 import com.sau.backend.model.passenger;
+import com.sau.backend.repository.passengerRepository;
 import com.sau.backend.service.passengerService;
+import net.sf.jasperreports.engine.*;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
+import org.springframework.ui.Model;
+import org.springframework.util.ResourceUtils;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.File;
 import java.util.List;
 
 @RestController
 @RequestMapping("/passenger")
+@CrossOrigin(origins = "*")
 public class passengerController {
-    private final static Logger logger = LoggerFactory.getLogger(passengerController.class);
-    private final passengerService passengerService;
 
-    public passengerController(passengerService passengerService) {this.passengerService = passengerService;}
+    private final static Logger logger = LoggerFactory.getLogger(passengerController.class);
+
+    private final passengerService passengerService;
+    private final passengerRepository passengerRepository;
+
+    public passengerController(passengerService passengerService,
+                               passengerRepository passengerRepository) {
+        this.passengerService = passengerService;
+        this.passengerRepository = passengerRepository;
+    }
+
+    @GetMapping("/pdf")
+    public ResponseEntity<byte[]> pdf(Model model) throws Exception {
+        List<passenger> passenger = passengerRepository.findAll();
+        JRBeanCollectionDataSource dataSource =
+                new JRBeanCollectionDataSource(passenger);
+        File file = ResourceUtils.getFile("classpath:reports/passenger.jrxml");
+        JasperReport jasperReport =
+                JasperCompileManager.compileReport(file.getAbsolutePath());
+        JasperPrint jasperPrint =
+                JasperFillManager.fillReport(jasperReport, null, dataSource);
+        byte[] pdfBytes =
+                JasperExportManager.exportReportToPdf(jasperPrint);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("inline", "passenger.pdf");
+        return ResponseEntity
+                .ok()
+                .headers(headers)
+                .body(pdfBytes);
+    }
 
     @GetMapping("/all")
     public ResponseEntity<List<passengerDTO>> getAllPassengers() {
@@ -34,12 +65,10 @@ public class passengerController {
         return new ResponseEntity<>(passengerService.getPassengerById(id), HttpStatus.OK);
     }
 
-
     @PostMapping(value = "/add", consumes = "application/json", produces = "application/json")
     public ResponseEntity<passengerDTO> addPassenger(@RequestBody passenger passenger) {
         return new ResponseEntity<>(passengerService.addPassenger(passenger), HttpStatus.CREATED);
     }
-
 
     @PutMapping("/update/{id}")
     public ResponseEntity<passengerDTO> updatePassenger(@PathVariable Long id, @RequestBody passenger passenger) {

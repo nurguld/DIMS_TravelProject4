@@ -12,21 +12,21 @@ const MyNavbar = (args) => {
                     <Navbar.Brand href="#home">CR</Navbar.Brand>
                     <Nav className="me-auto">
                         <Dropdown>
-                            <Dropdown.Toggle id="customer">Customers</Dropdown.Toggle>
+                            <Dropdown.Toggle id="passenger">Passengers</Dropdown.Toggle>
                             <Dropdown.Menu>
-                                <Dropdown.Item href="#" onClick={() => args.onHandle('customers')}>Get</Dropdown.Item>
+                                <Dropdown.Item href="#" onClick={() => args.onHandle('passengers')}>Get</Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
                         <Dropdown>
-                            <Dropdown.Toggle id="car">Cars</Dropdown.Toggle>
+                            <Dropdown.Toggle id="bus">Busses</Dropdown.Toggle>
                             <Dropdown.Menu>
-                                <Dropdown.Item href="#" onClick={() => args.onHandle('cars')}>Get</Dropdown.Item>
+                                <Dropdown.Item href="#" onClick={() => args.onHandle('buses')}>Get</Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
                         <Dropdown>
-                            <Dropdown.Toggle id="rental">Reservation</Dropdown.Toggle>
+                            <Dropdown.Toggle id="travel">Bookings</Dropdown.Toggle>
                             <Dropdown.Menu>
-                                <Dropdown.Item href="#" onClick={() => args.onHandle('rentals')}>Get</Dropdown.Item>
+                                <Dropdown.Item href="#" onClick={() => args.onHandle('travels')}>Get</Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
                     </Nav>

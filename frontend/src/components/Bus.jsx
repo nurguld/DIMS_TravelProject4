@@ -17,6 +17,7 @@ var del = '/delete/';
 const Bus = () => {
     const [buses, setBuses] = useState([]);
     const [bus, setBus] = useState({id: 0, agency: '', origin: '', destination: ''});
+    const [loadError, setLoadError] = useState('');
     const {
         register, resetField,
         handleSubmit, formState: {errors}
@@ -26,13 +27,26 @@ const Bus = () => {
     const [modalUpdate, setModalUpdate] = useState(false);
 
     const getAllBuses = async () => {
-        await axios.get(baseURL + '/all')
-            .then((res) => setBuses(res.data))
-            .catch((err) => console.log(err));
+        try {
+            const res = await axios.get(baseURL + '/all');
+            setBuses(res.data);
+            setLoadError('');
+        } catch (err) {
+            console.log(err);
+            setLoadError('Busses could not be loaded. Make sure the backend is running.');
+        }
     };
 
     useEffect(() => {
-        getAllBuses();
+        axios.get(baseURL + '/all')
+            .then((res) => {
+                setBuses(res.data);
+                setLoadError('');
+            })
+            .catch((err) => {
+                console.log(err);
+                setLoadError('Busses could not be loaded. Make sure the backend is running.');
+            });
     }, []);
 
     const onAdd = async (data) => {
@@ -62,7 +76,7 @@ const Bus = () => {
     };
 
     const onDelete = (cid) => {
-        let conf = confirm('Car ' + cid + ' will be deleted!');
+        let conf = confirm('Busses ' + cid + ' will be deleted!');
         if (conf === true) {
             axios.delete(baseURL + del + cid)
                 .then(() => getAllBuses())
@@ -75,7 +89,7 @@ const Bus = () => {
         <div>
             {/* Modal for adding new bus */}
             <Modal show={modalAdd} onHide={() => setModalAdd(false)}>
-                <Modal.Header closeButton>ADD BUS</Modal.Header>
+                <Modal.Header closeButton>ADD BUSSES</Modal.Header>
                 <div>
                     <Card>
                         <Card.Body>
@@ -106,7 +120,7 @@ const Bus = () => {
             <Modal show={modalUpdate} onHide={() => {
                 setModalUpdate(false)
             }}>
-                <Modal.Header closeButton>UPDATE BUS</Modal.Header>
+                <Modal.Header closeButton>UPDATE BUSSES</Modal.Header>
                 <div>
                     <Card>
                         <Card.Body>
@@ -141,17 +155,21 @@ const Bus = () => {
 
             {/* Showing all buses in a table */}
             <Card className="h-30 d-flex flex-column">
-                <Card.Header>Buses</Card.Header>
+                <Card.Header className="position-relative text-center">
+                    <span>Busses</span>
+                    <Button variant="primary" onClick={() => {
+                        setModalAdd(true);
+                    }} className="position-absolute top-50 end-0 translate-middle-y me-3">Add</Button>
+                </Card.Header>
                 <Card.Body style={{minHeight: 0}} className="h-100">
                     <Container fluid className="h-100">
 
-                        <ButtonGroup className="float-end mb-2" aria-label="Add">
-                            <Button variant="primary" onClick={() => {
-                                setModalAdd(true);
-                            }}>Add</Button>
-                        </ButtonGroup>
-
-                        <Table striped bordered hover>
+                        {loadError && <p className="text-danger text-center my-4">{loadError}</p>}
+                        {!loadError && buses.length === 0 && (
+                            <p className="text-center my-4">No busses found. Use Add to create one.</p>
+                        )}
+                        {!loadError && buses.length > 0 && (
+                        <Table striped bordered hover responsive>
                             <thead>
                             <tr>
                                 <th>ID</th>
@@ -184,6 +202,7 @@ const Bus = () => {
                             ))}
                             </tbody>
                         </Table>
+                        )}
                     </Container>
                 </Card.Body>
             </Card>
